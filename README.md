@@ -4,6 +4,19 @@ A local-only, Docker-containerized study site for the **AWS Certified Solutions 
 
 No backend, no database, no auth, no telemetry — all progress saved in `localStorage`.
 
+![AWS SAA-C03 Study Site — App Screenshots](public/collage.png)
+
+## What's Inside
+
+| | |
+|---|---|
+| 📝 **419 practice questions** | Scenario-based, across all 4 SAA-C03 domains, with full explanations |
+| 📚 **18 deep-dive topic notes** | VPC, IAM, EC2, S3, RDS, Lambda, ECS, Kinesis, and more — 200–500 lines each |
+| 📋 **15 cheatsheets** | Key numbers, comparison tables, and exam traps on one screen |
+| 🎯 **7 mock exams** | 3 full 65-question timed mocks + 4 domain-specific drills |
+| 📊 **Progress analytics** | Per-service accuracy, weak area links, exam readiness bar |
+| 🐳 **Docker support** | Dev with HMR, nginx for production |
+
 ## Quick Start
 
 ```bash
