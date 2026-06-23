@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import QuizEngine from '../../components/QuizEngine';
+import { getCollection } from 'astro:content';
+import { marked } from 'marked';
+
+const questions = await getCollection('questions');
+
+// Parse each question's markdown body to split stem and explanation
+function splitContent(body: string): { stem: string; explanation: string } {
+  const parts = body.split(/^###\s+Explanation/im);
+  const stem = parts[0] ? marked.parse(parts[0].trim()) as string : '';
+  const explanation = parts[1] ? marked.parse(parts[1].trim()) as string : '';
+  return { stem, explanation };
+}
+
+const quizQuestions = questions.map(q => {
+  const { stem, explanation } = splitContent(q.body ?? '');
+  return {
+    id: q.data.id,
+    domain: q.data.domain,
+    service: q.data.service,
+    difficulty: q.data.difficulty,
+    type: q.data.type,
+    options: q.data.options as Record<string, string>,
+    answer: q.data.answer as string[],
+    tags: q.data.tags,
+    stem,
+    explanation,
+  };
+});
+
+// Pre-filter params from URL
+const url = new URL(Astro.request.url);
+const initialMode = (url.searchParams.get('mode') ?? 'all') as 'all' | 'starred' | 'missed';
+const initialService = url.searchParams.get('service') ?? '';
+const initialDomain = url.searchParams.get('domain') ?? '';
+const initialDifficulty = url.searchParams.get('difficulty') ?? '';
+---
+
+<BaseLayout title="Quiz" description="Practice AWS SAA-C03 questions — filter by domain, service, or difficulty.">
+  <div class="container page-body">
+    <div class="page-header">
+      <h1>Practice Quiz</h1>
+      <p class="page-subtitle">{questions.length} scenario-based questions across all four SAA-C03 domains.</p>
+    </div>
+
+    <QuizEngine
+      client:load
+      questions={quizQuestions}
+      initialMode={initialMode}
+      initialService={initialService}
+      initialDomain={initialDomain}
+      initialDifficulty={initialDifficulty}
+    />
+  </div>
+</BaseLayout>

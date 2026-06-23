@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Dashboard from '../components/Dashboard';
+import { getCollection } from 'astro:content';
+
+const questions = await getCollection('questions');
+const domainCounts = questions.reduce<Record<string, number>>((acc, q) => {
+  const d = q.data.domain;
+  acc[d] = (acc[d] ?? 0) + 1;
+  return acc;
+}, {});
+---
+
+<BaseLayout title="Dashboard" description="Your AWS SAA-C03 study dashboard — progress, quick links, recent attempts.">
+  <div class="container page-body">
+    <!-- Hero -->
+    <div class="page-header">
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+        <span style="background: var(--color-accent); color: #000; font-weight: 800; font-size: 0.72rem; padding: 0.2rem 0.55rem; border-radius: var(--radius-sm); letter-spacing: 0.07em;">AWS</span>
+        <span style="color: var(--color-text-muted); font-size: var(--text-sm); font-weight: 500;">Certification Study</span>
+      </div>
+      <h1 style="font-size: var(--text-4xl); margin-bottom: 0.6rem;">
+        Solutions Architect
+        <span style="color: var(--color-accent);">– Associate</span>
+      </h1>
+      <p class="page-subtitle">
+        Local-only study site for SAA-C03. Quizzes, mock exams, deep-dive notes — all progress saved in your browser.
+      </p>
+      <!-- Domain weighting bar -->
+      <div style="display: flex; border-radius: var(--radius-lg); overflow: hidden; margin-top: 1.5rem; height: 6px; gap: 2px;">
+        <div style="background: var(--color-domain-secure);    flex: 30;" title="Secure ~30%"></div>
+        <div style="background: var(--color-domain-resilient); flex: 26;" title="Resilient ~26%"></div>
+        <div style="background: var(--color-domain-perf);      flex: 24;" title="Performant ~24%"></div>
+        <div style="background: var(--color-domain-cost);      flex: 20;" title="Cost ~20%"></div>
+      </div>
+      <div style="display: flex; gap: 1.5rem; margin-top: 0.5rem; font-size: var(--text-xs); color: var(--color-text-subtle);">
+        <span style="color: var(--color-domain-secure);">■ Secure 30%</span>
+        <span style="color: var(--color-domain-resilient);">■ Resilient 26%</span>
+        <span style="color: var(--color-domain-perf);">■ High-Performing 24%</span>
+        <span style="color: var(--color-domain-cost);">■ Cost-Optimized 20%</span>
+      </div>
+    </div>
+
+    <Dashboard
+      client:load
+      totalQuestions={questions.length}
+      domainCounts={domainCounts}
+    />
+  </div>
+</BaseLayout>

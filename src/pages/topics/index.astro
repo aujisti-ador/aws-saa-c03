@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const allTopics = await getCollection('topics');
+
+// Find root sections (those with topicTitle) to build the topic list
+const roots = allTopics.filter(t => 'topicTitle' in t.data && t.data.topicTitle);
+
+// Sort by topicOrder
+roots.sort((a, b) => {
+  const ao = 'topicOrder' in a.data ? (a.data.topicOrder as number) : 999;
+  const bo = 'topicOrder' in b.data ? (b.data.topicOrder as number) : 999;
+  return ao - bo;
+});
+
+const domainLabels: Record<string, string> = {
+  'secure': 'Secure',
+  'resilient': 'Resilient',
+  'performant': 'High-Performing',
+  'cost-optimized': 'Cost-Optimized',
+};
+
+// Extract the topic slug (folder name) from the file id
+function getTopicSlug(id: string) {
+  // id format: "vpc/01-overview" → "vpc"
+  return id.split('/')[0];
+}
+---
+
+<BaseLayout title="Topics" description="AWS SAA-C03 service deep-dive notes — VPC, IAM, S3, RDS, Lambda, and more.">
+  <div class="container page-body">
+    <div class="page-header">
+      <h1>Study Topics</h1>
+      <p class="page-subtitle">Deep-dive notes on every major SAA-C03 service — architecture patterns, key facts, gotchas, and practice questions.</p>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem;">
+      {roots.map(topic => {
+        const d = topic.data as {
+          topicTitle: string;
+          topicDomain: string;
+          topicService: string;
+          topicSummary: string;
+          topicTags: string[];
+          topicOrder: number;
+          title: string;
+          order: number;
+        };
+        const slug = getTopicSlug(topic.id);
+        return (
+          <a href={`/topics/${slug}`} class="card" style="display:block; text-decoration:none;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+              <span class={`badge badge-${d.topicDomain.replace('-optimized','')}`}>
+                {domainLabels[d.topicDomain] ?? d.topicDomain}
+              </span>
+              <span style="font-size:var(--text-xs); color:var(--color-text-subtle);">{d.topicService}</span>
+            </div>
+            <h2 style="font-size:var(--text-lg); margin:0 0 0.4rem;">{d.topicTitle}</h2>
+            <p style="font-size:var(--text-sm); color:var(--color-text-muted); margin:0; line-height:1.5;">
+              {d.topicSummary}
+            </p>
+            {d.topicTags.length > 0 && (
+              <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.75rem;">
+                {d.topicTags.slice(0,4).map((tag: string) => (
+                  <span style="background:var(--color-surface-2); color:var(--color-text-subtle); font-size:var(--text-xs); padding:0.15rem 0.5rem; border-radius:var(--radius-2xl);">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,19 @@
+---
+import CheatsheetLayout from '../../layouts/CheatsheetLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const cheatsheets = await getCollection('cheatsheets');
+  return cheatsheets.map(cs => ({
+    params: { slug: cs.id.replace(/\.mdx?$/, '') },
+    props: { cs },
+  }));
+}
+
+const { cs } = Astro.props;
+const { Content } = await render(cs);
+---
+
+<CheatsheetLayout title={cs.data.title} domain={cs.data.domain} summary={cs.data.summary}>
+  <Content />
+</CheatsheetLayout>

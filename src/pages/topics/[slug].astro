@@ -1,0 +1,108 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TOC from '../../components/TOC.astro';
+import PracticeBlock from '../../components/PracticeBlock.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const allTopics = await getCollection('topics');
+
+  // Group by folder (slug = first path segment)
+  const folders = new Map<string, typeof allTopics>();
+  for (const entry of allTopics) {
+    const folder = entry.id.split('/')[0]!;
+    if (!folders.has(folder)) folders.set(folder, []);
+    folders.get(folder)!.push(entry);
+  }
+
+  const questions = await getCollection('questions');
+
+  return [...folders.entries()].map(([slug, sections]) => {
+    // Sort sections by order
+    sections.sort((a, b) => (a.data.order ?? 0) - (b.data.order ?? 0));
+
+    // Find root section (has topicTitle)
+    const root = sections.find(s => 'topicTitle' in s.data && s.data.topicTitle) ?? sections[0]!;
+
+    const rootData = root.data as {
+      topicTitle?: string;
+      topicDomain?: string;
+      topicService?: string;
+      topicSummary?: string;
+      topicTags?: string[];
+      title: string;
+      order: number;
+    };
+
+    const topicService = rootData.topicService ?? slug;
+    const questionCount = questions.filter(q => q.data.service === topicService).length;
+
+    return {
+      params: { slug },
+      props: { sections, rootData, questionCount, topicService },
+    };
+  });
+}
+
+const { sections, rootData, questionCount, topicService } = Astro.props;
+
+// Render all sections
+const rendered = await Promise.all(sections.map(s => render(s)));
+
+// Collect all headings
+const allHeadings = rendered.flatMap(r => r.headings ?? []);
+
+const domainLabels: Record<string, string> = {
+  'secure': 'Secure Architectures',
+  'resilient': 'Resilient Architectures',
+  'performant': 'High-Performing Architectures',
+  'cost-optimized': 'Cost-Optimized Architectures',
+};
+const domain = rootData.topicDomain ?? 'secure';
+---
+
+<BaseLayout title={rootData.topicTitle ?? rootData.title} description={rootData.topicSummary ?? ''}>
+  <div class="container page-body">
+    <!-- Header -->
+    <div class="page-header">
+      <div style="display:flex; align-items:center; gap:0.6rem; margin-bottom:1rem; flex-wrap:wrap;">
+        <a href="/topics" style="color:var(--color-text-muted); font-size:var(--text-sm); text-decoration:none;">← Topics</a>
+        <span style="color:var(--color-border);">/</span>
+        <span class={`badge badge-${domain.replace('-optimized','')}`}>{domainLabels[domain] ?? domain}</span>
+      </div>
+      <h1>{rootData.topicTitle ?? rootData.title}</h1>
+      {rootData.topicSummary && (
+        <p class="page-subtitle">{rootData.topicSummary}</p>
+      )}
+      {(rootData.topicTags ?? []).length > 0 && (
+        <div style="display:flex; flex-wrap:wrap; gap:0.4rem; margin-top:1rem;">
+          {(rootData.topicTags ?? []).map((tag: string) => (
+            <span style="background:var(--color-surface-2); color:var(--color-text-muted); font-size:var(--text-xs); padding:0.2rem 0.6rem; border-radius:var(--radius-2xl); border:1px solid var(--color-border);">
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <!-- Two-column layout -->
+    <div style="display:grid; grid-template-columns:1fr 220px; gap:3rem; align-items:start;">
+      <article class="prose" style="max-width:100%; min-width:0;">
+        {rendered.map(({ Content }) => <Content />)}
+        <PracticeBlock service={topicService} questionCount={questionCount} />
+      </article>
+      <aside style="position:sticky; top:5rem;">
+        <TOC headings={allHeadings} />
+      </aside>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  @media (max-width: 900px) {
+    div[style*="grid-template-columns: 1fr 220px"] {
+      grid-template-columns: 1fr !important;
+    }
+    aside { display: none !important; }
+  }
+</style>

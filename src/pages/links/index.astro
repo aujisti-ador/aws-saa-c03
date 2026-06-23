@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const links = await getCollection('links');
+links.sort((a, b) => a.data.order - b.data.order);
+
+// Group by category
+const grouped = links.reduce<Record<string, typeof links>>((acc, link) => {
+  const cat = link.data.category;
+  if (!acc[cat]) acc[cat] = [];
+  acc[cat].push(link);
+  return acc;
+}, {});
+---
+
+<BaseLayout title="Resources" description="Curated external learning resources for AWS SAA-C03.">
+  <div class="container-narrow page-body">
+    <div class="page-header">
+      <h1>External Resources</h1>
+      <p class="page-subtitle">Curated links to documentation, courses, and practice material for the SAA-C03.</p>
+    </div>
+
+    {Object.entries(grouped).map(([category, categoryLinks]) => (
+      <section style="margin-bottom: 2.5rem;">
+        <h2 style="font-size:var(--text-lg); color:var(--color-accent); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:1rem; border-bottom:1px solid var(--color-border); padding-bottom:0.5rem;">
+          {category}
+        </h2>
+        <div style="display:grid; gap:0.75rem;">
+          {categoryLinks.map(link => (
+            <a
+              href={link.data.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="card"
+              style="display:block; text-decoration:none;"
+            >
+              <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:1rem;">
+                <div>
+                  <div style="font-weight:600; margin-bottom:0.25rem; color:var(--color-text);">{link.data.title}</div>
+                  {link.data.description && (
+                    <div style="font-size:var(--text-sm); color:var(--color-text-muted);">{link.data.description}</div>
+                  )}
+                </div>
+                <span style="color:var(--color-text-subtle); flex-shrink:0;">↗</span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

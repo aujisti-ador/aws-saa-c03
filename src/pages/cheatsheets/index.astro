@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const cheatsheets = await getCollection('cheatsheets');
+cheatsheets.sort((a, b) => a.data.order - b.data.order);
+
+const domainLabels: Record<string, string> = {
+  'secure': 'Secure',
+  'resilient': 'Resilient',
+  'performant': 'High-Performing',
+  'cost-optimized': 'Cost-Optimized',
+};
+---
+
+<BaseLayout title="Cheatsheets" description="One-screen AWS service reference cards for SAA-C03.">
+  <div class="container page-body">
+    <div class="page-header">
+      <h1>Cheatsheets</h1>
+      <p class="page-subtitle">One-screen service references — key facts, limits, and patterns to memorize for exam day.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem;">
+      {cheatsheets.map(cs => (
+        <a href={`/cheatsheets/${cs.id.replace(/\.mdx?$/, '')}`} class="card" style="display:block; text-decoration:none;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.75rem;">
+            <span class={`badge badge-${cs.data.domain.replace('-optimized','')}`}>
+              {domainLabels[cs.data.domain] ?? cs.data.domain}
+            </span>
+          </div>
+          <h2 style="font-size:var(--text-lg); margin:0 0 0.4rem;">{cs.data.title}</h2>
+          <p style="font-size:var(--text-sm); color:var(--color-text-muted); margin:0; line-height:1.5;">
+            {cs.data.summary}
+          </p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

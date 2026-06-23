@@ -1,0 +1,98 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const filtered = headings.filter(h => h.depth <= 3);
+---
+
+{filtered.length > 0 && (
+  <nav aria-label="Table of contents" id="toc">
+    <h2>On this page</h2>
+    <ul>
+      {filtered.map(h => (
+        <li class={`toc-item depth-${h.depth}`}>
+          <a href={`#${h.slug}`} class="toc-link">{h.text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<script>
+  // Highlight active heading on scroll
+  const links = document.querySelectorAll<HTMLAnchorElement>('#toc .toc-link');
+  const observer = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.remove('toc-active'));
+          const active = document.querySelector(`#toc a[href="#${entry.target.id}"]`);
+          active?.classList.add('toc-active');
+        }
+      });
+    },
+    { rootMargin: '-5% 0px -80% 0px' }
+  );
+
+  document.querySelectorAll('h2[id], h3[id]').forEach(el => observer.observe(el));
+</script>
+
+<style>
+  #toc {
+    padding: 1rem 0;
+  }
+
+  #toc h2 {
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-text-subtle);
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+  }
+
+  #toc ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .toc-item {
+    margin: 0;
+  }
+
+  .toc-link {
+    display: block;
+    padding: 0.3rem 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    border-left: 2px solid var(--color-border);
+    text-decoration: none;
+    transition: color 0.15s ease, border-color 0.15s ease;
+    line-height: 1.4;
+  }
+
+  .toc-link:hover {
+    color: var(--color-text);
+    border-left-color: var(--color-accent);
+  }
+
+  .toc-link.toc-active {
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
+    font-weight: 600;
+  }
+
+  .depth-3 .toc-link {
+    padding-left: 1.25rem;
+    font-size: var(--text-xs);
+  }
+</style>

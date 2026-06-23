@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import MockEngine from '../../components/MockEngine';
+import { getCollection } from 'astro:content';
+import { marked } from 'marked';
+
+export async function getStaticPaths() {
+  const mocks = await getCollection('mocks');
+  const questions = await getCollection('questions');
+
+  function splitContent(body: string) {
+    const parts = body.split(/^###\s+Explanation/im);
+    const stem = parts[0] ? marked.parse(parts[0].trim()) as string : '';
+    const explanation = parts[1] ? marked.parse(parts[1].trim()) as string : '';
+    return { stem, explanation };
+  }
+
+  return mocks.map(mock => {
+    const questionIds = mock.data.questions;
+
+    const resolvedQuestions = questionIds
+      .map(qid => {
+        const found = questions.find(q => q.data.id === qid);
+        if (!found) {
+          console.warn(`[mocks/${mock.data.id}] Warning: question ID "${qid}" not found — skipping.`);
+          return null;
+        }
+        const { stem, explanation } = splitContent(found.body ?? '');
+        return {
+          id: found.data.id,
+          service: found.data.service,
+          difficulty: found.data.difficulty,
+          type: found.data.type,
+          options: found.data.options as Record<string, string>,
+          answer: found.data.answer as string[],
+          stem,
+          explanation,
+        };
+      })
+      .filter(Boolean);
+
+    return {
+      params: { id: mock.data.id },
+      props: {
+        mockDef: {
+          id: mock.data.id,
+          title: mock.data.title,
+          durationMinutes: mock.data.durationMinutes,
+          passingScorePercent: mock.data.passingScorePercent,
+          shuffle: mock.data.shuffle,
+        },
+        questions: resolvedQuestions,
+        missingCount: questionIds.length - resolvedQuestions.length,
+      },
+    };
+  });
+}
+
+const { mockDef, questions, missingCount } = Astro.props;
+---
+
+<BaseLayout title={mockDef.title} description={`Timed mock exam: ${mockDef.title}`}>
+  <div class="container page-body">
+    <div style="margin-bottom: 2rem;">
+      <a href="/mocks" style="color:var(--color-text-muted); font-size:var(--text-sm); text-decoration:none;">← Mock Exams</a>
+    </div>
+
+    {missingCount > 0 && (
+      <div style="background:var(--color-yellow-dim); color:var(--color-yellow); padding:0.75rem 1rem; border-radius:var(--radius-md); margin-bottom:1.5rem; font-size:var(--text-sm); border:1px solid var(--color-yellow);">
+        ⚠ {missingCount} question ID{missingCount !== 1 ? 's' : ''} referenced in this mock could not be found and {missingCount !== 1 ? 'were' : 'was'} skipped.
+      </div>
+    )}
+
+    <MockEngine
+      client:load
+      mockDef={mockDef}
+      questions={questions as Parameters<typeof MockEngine>[0]['questions']}
+    />
+  </div>
+</BaseLayout>

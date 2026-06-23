@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+const aboutDocs = await getCollection('about');
+aboutDocs.sort((a, b) => a.data.order - b.data.order);
+const rendered = await Promise.all(aboutDocs.map(d => render(d)));
+---
+
+<BaseLayout title="About the SAA-C03" description="AWS Solutions Architect Associate exam format, scoring, domains, and logistics.">
+  <div class="container-narrow page-body">
+    <div class="page-header">
+      <h1>About the SAA-C03 Exam</h1>
+    </div>
+    {rendered.map(({ Content }) => (
+      <article class="prose">
+        <Content />
+      </article>
+    ))}
+  </div>
+</BaseLayout>

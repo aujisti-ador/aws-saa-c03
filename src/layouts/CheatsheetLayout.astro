@@ -1,0 +1,36 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  domain: string;
+  summary: string;
+}
+
+const { title, domain, summary } = Astro.props;
+
+const domainLabels: Record<string, string> = {
+  'secure': 'Secure Architectures',
+  'resilient': 'Resilient Architectures',
+  'performant': 'High-Performing Architectures',
+  'cost-optimized': 'Cost-Optimized Architectures',
+};
+---
+
+<BaseLayout title={title} description={summary}>
+  <div class="container page-body">
+    <div class="page-header">
+      <div style="margin-bottom: 0.75rem;">
+        <a href="/cheatsheets" style="color: var(--color-text-muted); font-size: var(--text-sm); text-decoration: none;">← Cheatsheets</a>
+      </div>
+      <span class={`badge badge-${domain.replace('-optimized', '')}`} style="margin-bottom: 0.75rem; display: inline-block;">
+        {domainLabels[domain] ?? domain}
+      </span>
+      <h1>{title}</h1>
+      <p class="page-subtitle">{summary}</p>
+    </div>
+    <article class="prose" style="max-width: 100%;">
+      <slot />
+    </article>
+  </div>
+</BaseLayout>

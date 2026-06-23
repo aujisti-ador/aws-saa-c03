@@ -1,0 +1,61 @@
+---
+interface Props {
+  service: string;
+  questionCount: number;
+}
+
+const { service, questionCount } = Astro.props;
+---
+
+{questionCount > 0 && (
+  <div class="practice-block" role="complementary" aria-label="Practice questions">
+    <div class="practice-icon">🧠</div>
+    <div>
+      <p class="practice-count">{questionCount} practice question{questionCount !== 1 ? 's' : ''}</p>
+      <p class="practice-service">For the <strong>{service}</strong> service</p>
+    </div>
+    <a href={`/quiz?service=${encodeURIComponent(service)}`} class="btn btn-primary">
+      Practice Now →
+    </a>
+  </div>
+)}
+
+<style>
+  .practice-block {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--color-accent-dim);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius-xl);
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .practice-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+
+  .practice-count {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--color-accent);
+    margin: 0;
+  }
+
+  .practice-service {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .practice-block .btn {
+    margin-left: auto;
+  }
+
+  @media (max-width: 600px) {
+    .practice-block .btn { margin-left: 0; width: 100%; justify-content: center; }
+  }
+</style>

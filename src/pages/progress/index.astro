@@ -1,0 +1,25 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProgressPanel from '../../components/ProgressPanel';
+import { getCollection } from 'astro:content';
+
+const questions = await getCollection('questions');
+const questionFull = questions.map(q => ({
+  id: q.data.id,
+  domain: q.data.domain,
+  service: q.data.service,
+  difficulty: q.data.difficulty,
+  tags: q.data.tags ?? [],
+  answer: q.data.answer as string[],
+}));
+---
+
+<BaseLayout title="Progress" description="Your AWS SAA-C03 study metrics — weak areas, domain breakdown, and score history.">
+  <div class="container page-body">
+    <div class="page-header">
+      <h1>Study Progress</h1>
+      <p class="page-subtitle">Analytics across all your sessions. See which services to focus on, track score trends, and export your history.</p>
+    </div>
+    <ProgressPanel client:load questions={questionFull} />
+  </div>
+</BaseLayout>

@@ -1,0 +1,37 @@
+version: '3.9'
+
+services:
+  # ── Development (default) ────────────────────────────────────────────────────
+  # Hot-reload: edit .md files on the host, HMR picks them up instantly.
+  # Usage: docker compose up
+  study:
+    build:
+      context: .
+      target: dev
+    container_name: aws-saa-c03-dev
+    ports:
+      - "4321:4321"
+    volumes:
+      # Mount source for live-reload
+      - .:/app
+      # Prevent host caches from leaking into the container
+      - /app/node_modules
+      - /app/.astro
+      - /app/dist
+    environment:
+      - NODE_ENV=development
+    restart: unless-stopped
+
+  # ── Production (nginx static) ─────────────────────────────────────────────
+  # Pre-built, no hot-reload. Faster page loads, zero Node in prod container.
+  # Usage: docker compose --profile prod up
+  study-prod:
+    build:
+      context: .
+      target: prod
+    container_name: aws-saa-c03-prod
+    ports:
+      - "4321:4321"
+    profiles:
+      - prod
+    restart: unless-stopped
