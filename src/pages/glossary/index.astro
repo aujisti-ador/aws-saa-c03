@@ -1,0 +1,513 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const groups: { title: string; abbrs: { abbr: string; full: string; note?: string }[] }[] = [
+  {
+    title: 'Core Infrastructure',
+    abbrs: [
+      { abbr: 'AWS',   full: 'Amazon Web Services' },
+      { abbr: 'ARN',   full: 'Amazon Resource Name',          note: 'Unique identifier for any AWS resource' },
+      { abbr: 'AZ',    full: 'Availability Zone',             note: 'Isolated data center(s) within a region' },
+      { abbr: 'PoP',   full: 'Point of Presence',             note: 'CloudFront / Route 53 edge location' },
+      { abbr: 'IaC',   full: 'Infrastructure as Code' },
+      { abbr: 'API',   full: 'Application Programming Interface' },
+      { abbr: 'SDK',   full: 'Software Development Kit' },
+      { abbr: 'CLI',   full: 'Command Line Interface' },
+      { abbr: 'RI',    full: 'Reserved Instance',             note: 'EC2/RDS 1- or 3-year commitment pricing' },
+      { abbr: 'SP',    full: 'Savings Plan',                  note: 'Flexible commitment pricing (Compute or EC2)' },
+      { abbr: 'OD',    full: 'On-Demand',                     note: 'Pay-per-second compute with no commitment' },
+      { abbr: 'TCO',   full: 'Total Cost of Ownership' },
+      { abbr: 'SLA',   full: 'Service Level Agreement' },
+      { abbr: 'SLO',   full: 'Service Level Objective' },
+      { abbr: 'PAYG',  full: 'Pay As You Go' },
+      { abbr: 'BYOL',  full: 'Bring Your Own License' },
+    ],
+  },
+  {
+    title: 'Compute — EC2',
+    abbrs: [
+      { abbr: 'EC2',   full: 'Elastic Compute Cloud' },
+      { abbr: 'AMI',   full: 'Amazon Machine Image',          note: 'Blueprint for launching EC2 instances' },
+      { abbr: 'ASG',   full: 'Auto Scaling Group' },
+      { abbr: 'ENI',   full: 'Elastic Network Interface',     note: 'Virtual NIC attachable to EC2' },
+      { abbr: 'ENA',   full: 'Elastic Network Adapter',       note: 'Enhanced networking driver for high bandwidth' },
+      { abbr: 'EFA',   full: 'Elastic Fabric Adapter',        note: 'HPC/MPI low-latency inter-node networking' },
+      { abbr: 'EBS',   full: 'Elastic Block Store',           note: 'Persistent block storage attached to EC2' },
+      { abbr: 'IOPS',  full: 'Input/Output Operations Per Second' },
+      { abbr: 'HVM',   full: 'Hardware Virtual Machine',      note: 'EC2 virtualization type (all current instances)' },
+      { abbr: 'PG',    full: 'Placement Group',               note: 'Cluster / Spread / Partition grouping for EC2' },
+      { abbr: 'IMDSv2', full: 'Instance Metadata Service v2', note: 'Session-oriented, more secure IMDS' },
+      { abbr: 'SSM',   full: 'Systems Manager',               note: 'Manage EC2 without SSH (Session Manager etc.)' },
+      { abbr: 'FPGA',  full: 'Field Programmable Gate Array', note: 'EC2 F-series instances for hardware acceleration' },
+    ],
+  },
+  {
+    title: 'Storage',
+    abbrs: [
+      { abbr: 'S3',    full: 'Simple Storage Service' },
+      { abbr: 'EFS',   full: 'Elastic File System',           note: 'Managed NFS, multi-AZ, elastic capacity' },
+      { abbr: 'FSx',   full: 'File System x',                 note: 'Managed Windows (NTFS), Lustre, ONTAP, OpenZFS' },
+      { abbr: 'SSE',   full: 'Server-Side Encryption' },
+      { abbr: 'SSE-S3',full: 'SSE with S3-managed keys (AES-256)' },
+      { abbr: 'SSE-KMS', full: 'SSE with KMS-managed Customer Keys' },
+      { abbr: 'SSE-C', full: 'SSE with Customer-provided keys' },
+      { abbr: 'CSE',   full: 'Client-Side Encryption' },
+      { abbr: 'WORM',  full: 'Write Once Read Many',          note: 'S3 Object Lock / compliance storage pattern' },
+      { abbr: 'CRR',   full: 'Cross-Region Replication',      note: 'S3 async replication across regions' },
+      { abbr: 'SRR',   full: 'Same-Region Replication',       note: 'S3 async replication within a region' },
+      { abbr: 'RTC',   full: 'Replication Time Control',      note: 'S3 replication SLA — 99.99% within 15 min' },
+      { abbr: 'S3-IA', full: 'S3 Infrequent Access',          note: 'Standard-IA or One Zone-IA storage class' },
+      { abbr: 'S3 GIR', full: 'S3 Glacier Instant Retrieval', note: '90-day min, millisecond retrieval' },
+      { abbr: 'S3 GFR', full: 'S3 Glacier Flexible Retrieval',note: '90-day min, minutes–hours retrieval' },
+      { abbr: 'S3 DA', full: 'S3 Glacier Deep Archive',       note: '180-day min, up to 48h retrieval' },
+      { abbr: 'S3-IT', full: 'S3 Intelligent-Tiering',        note: 'Auto-tiers objects by access frequency' },
+      { abbr: 'NFS',   full: 'Network File System',           note: 'Protocol used by EFS' },
+      { abbr: 'SMB',   full: 'Server Message Block',          note: 'Protocol used by FSx for Windows' },
+    ],
+  },
+  {
+    title: 'Networking & VPC',
+    abbrs: [
+      { abbr: 'VPC',   full: 'Virtual Private Cloud' },
+      { abbr: 'IGW',   full: 'Internet Gateway',              note: 'Enables internet access from a VPC' },
+      { abbr: 'NAT',   full: 'Network Address Translation' },
+      { abbr: 'NACL',  full: 'Network Access Control List',   note: 'Stateless subnet-level firewall' },
+      { abbr: 'SG',    full: 'Security Group',                note: 'Stateful instance-level firewall' },
+      { abbr: 'CIDR',  full: 'Classless Inter-Domain Routing',note: 'IP range notation e.g. 10.0.0.0/16' },
+      { abbr: 'EIP',   full: 'Elastic IP',                   note: 'Static public IPv4 address' },
+      { abbr: 'ENI',   full: 'Elastic Network Interface' },
+      { abbr: 'TGW',   full: 'Transit Gateway',              note: 'Hub for connecting VPCs and on-prem networks' },
+      { abbr: 'VGW',   full: 'Virtual Private Gateway',      note: 'AWS side of a Site-to-Site VPN connection' },
+      { abbr: 'CGW',   full: 'Customer Gateway',             note: 'On-premises side of a VPN connection' },
+      { abbr: 'VPN',   full: 'Virtual Private Network' },
+      { abbr: 'DX',    full: 'Direct Connect',               note: 'Dedicated private network connection to AWS' },
+      { abbr: 'DXGW',  full: 'Direct Connect Gateway',       note: 'Connect DX to multiple VPCs across regions' },
+      { abbr: 'VPC EP', full: 'VPC Endpoint',                note: 'Private access to AWS services without internet' },
+      { abbr: 'VPCE',  full: 'VPC Endpoint' },
+      { abbr: 'BGP',   full: 'Border Gateway Protocol',      note: 'Routing protocol used by Direct Connect' },
+      { abbr: 'ASN',   full: 'Autonomous System Number',     note: 'Required for BGP on Direct Connect / VPN' },
+      { abbr: 'DNS',   full: 'Domain Name System' },
+      { abbr: 'TTL',   full: 'Time To Live',                 note: 'DNS record cache duration (seconds)' },
+      { abbr: 'DHCP',  full: 'Dynamic Host Configuration Protocol' },
+      { abbr: 'MTU',   full: 'Maximum Transmission Unit',    note: 'Jumbo frames (9001 bytes) for enhanced networking' },
+    ],
+  },
+  {
+    title: 'Load Balancing & CDN',
+    abbrs: [
+      { abbr: 'ELB',   full: 'Elastic Load Balancer',        note: 'Umbrella term for ALB / NLB / GWLB / CLB' },
+      { abbr: 'ALB',   full: 'Application Load Balancer',    note: 'Layer 7 (HTTP/HTTPS), path/host routing' },
+      { abbr: 'NLB',   full: 'Network Load Balancer',        note: 'Layer 4 (TCP/UDP), ultra-low latency, static IP' },
+      { abbr: 'GWLB',  full: 'Gateway Load Balancer',        note: 'Layer 3, routes traffic through 3rd-party appliances' },
+      { abbr: 'CLB',   full: 'Classic Load Balancer',        note: 'Legacy; avoid for new designs' },
+      { abbr: 'TG',    full: 'Target Group',                 note: 'ALB/NLB/GWLB routing destination' },
+      { abbr: 'ASG',   full: 'Auto Scaling Group' },
+      { abbr: 'CDN',   full: 'Content Delivery Network',     note: 'CloudFront caches content at edge locations' },
+      { abbr: 'OAC',   full: 'Origin Access Control',        note: 'Restricts S3 access to CloudFront (replaces OAI)' },
+      { abbr: 'OAI',   full: 'Origin Access Identity',       note: 'Legacy CloudFront→S3 access control' },
+      { abbr: 'GA',    full: 'Global Accelerator',           note: 'Anycast IP, routes via AWS backbone globally' },
+      { abbr: 'WAF',   full: 'Web Application Firewall',     note: 'Filters HTTP requests (SQLi, XSS, rate limits)' },
+      { abbr: 'ACM',   full: 'AWS Certificate Manager',      note: 'Free TLS certs, auto-renewed, used by ALB/CloudFront' },
+    ],
+  },
+  {
+    title: 'DNS & Routing',
+    abbrs: [
+      { abbr: 'R53',   full: 'Route 53',                     note: 'AWS managed DNS, health checks, routing policies' },
+      { abbr: 'ALIAS', full: 'Route 53 Alias Record',        note: 'Points to AWS resources; free DNS queries' },
+      { abbr: 'CNAME', full: 'Canonical Name Record',        note: 'Points one domain to another; cannot be zone apex' },
+      { abbr: 'A',     full: 'Address Record',               note: 'Maps domain to IPv4' },
+      { abbr: 'AAAA',  full: 'IPv6 Address Record',          note: 'Maps domain to IPv6' },
+      { abbr: 'MX',    full: 'Mail Exchange Record' },
+      { abbr: 'PTR',   full: 'Pointer Record',               note: 'Reverse DNS lookup' },
+      { abbr: 'SOA',   full: 'Start of Authority' },
+      { abbr: 'NS',    full: 'Name Server Record' },
+      { abbr: 'LP',    full: 'Latency-based Routing Policy',  note: 'Route 53 routes to lowest-latency region' },
+      { abbr: 'GBP',   full: 'Geolocation-based Policy',     note: 'Route by user country/continent' },
+      { abbr: 'GWRP',  full: 'Geoproximity Routing Policy',  note: 'Route by geographic distance + bias' },
+      { abbr: 'WRP',   full: 'Weighted Routing Policy',      note: 'Split traffic by percentage weight' },
+    ],
+  },
+  {
+    title: 'IAM & Security',
+    abbrs: [
+      { abbr: 'IAM',   full: 'Identity and Access Management' },
+      { abbr: 'STS',   full: 'Security Token Service',       note: 'Issues temporary credentials via AssumeRole' },
+      { abbr: 'MFA',   full: 'Multi-Factor Authentication' },
+      { abbr: 'KMS',   full: 'Key Management Service' },
+      { abbr: 'CMK',   full: 'Customer Master Key',          note: 'Now called KMS Key; AWS-managed or customer-managed' },
+      { abbr: 'DEK',   full: 'Data Encryption Key',          note: 'KMS generates DEKs for envelope encryption' },
+      { abbr: 'SSO',   full: 'Single Sign-On',               note: 'Now called AWS IAM Identity Center' },
+      { abbr: 'SAML',  full: 'Security Assertion Markup Language', note: 'Federation standard used for SSO with IdPs' },
+      { abbr: 'OIDC',  full: 'OpenID Connect',               note: 'Token-based identity federation (GitHub, Cognito)' },
+      { abbr: 'SCP',   full: 'Service Control Policy',       note: 'Org-level guardrails; can only restrict, not grant' },
+      { abbr: 'RAM',   full: 'Resource Access Manager',      note: 'Share resources (subnets, TGW) across accounts' },
+      { abbr: 'ACL',   full: 'Access Control List',          note: 'Legacy S3/NACL mechanism' },
+      { abbr: 'ABAC',  full: 'Attribute-Based Access Control', note: 'IAM conditions on resource tags' },
+      { abbr: 'RBAC',  full: 'Role-Based Access Control' },
+      { abbr: 'OU',    full: 'Organizational Unit',          note: 'Group of AWS accounts within AWS Organizations' },
+      { abbr: 'IdP',   full: 'Identity Provider',            note: 'External auth source (Okta, ADFS, Google)' },
+      { abbr: 'AD',    full: 'Active Directory' },
+      { abbr: 'LDAP',  full: 'Lightweight Directory Access Protocol' },
+    ],
+  },
+  {
+    title: 'Database',
+    abbrs: [
+      { abbr: 'RDS',   full: 'Relational Database Service' },
+      { abbr: 'Aurora', full: 'Amazon Aurora',               note: 'AWS cloud-native MySQL/PostgreSQL-compatible DB' },
+      { abbr: 'DDB',   full: 'DynamoDB',                     note: 'Managed NoSQL key-value + document DB' },
+      { abbr: 'DAX',   full: 'DynamoDB Accelerator',         note: 'In-memory DAX cache — microsecond reads' },
+      { abbr: 'GSI',   full: 'Global Secondary Index',       note: 'DynamoDB alternate PK + SK index across partitions' },
+      { abbr: 'LSI',   full: 'Local Secondary Index',        note: 'DynamoDB alternate SK on same partition key' },
+      { abbr: 'PK',    full: 'Partition Key',                note: 'DynamoDB hash key; determines partition' },
+      { abbr: 'SK',    full: 'Sort Key',                     note: 'DynamoDB range key; secondary sort within partition' },
+      { abbr: 'RCU',   full: 'Read Capacity Unit',           note: 'DynamoDB: 1 strongly consistent 4 KB read/s' },
+      { abbr: 'WCU',   full: 'Write Capacity Unit',          note: 'DynamoDB: 1 × 1 KB write/s' },
+      { abbr: 'PITR',  full: 'Point-In-Time Recovery',       note: 'Restore to any second in last 35 days (RDS/DDB)' },
+      { abbr: 'Multi-AZ', full: 'Multi-Availability Zone',   note: 'Synchronous standby for RDS HA' },
+      { abbr: 'Read Replica', full: 'Read Replica',          note: 'Async copy for read scaling; can promote to primary' },
+      { abbr: 'SQL',   full: 'Structured Query Language' },
+      { abbr: 'RDBMS', full: 'Relational Database Management System' },
+      { abbr: 'ORM',   full: 'Object-Relational Mapper' },
+    ],
+  },
+  {
+    title: 'Caching',
+    abbrs: [
+      { abbr: 'ElastiCache', full: 'ElastiCache',            note: 'Managed Redis or Memcached in-memory cache' },
+      { abbr: 'DAX',   full: 'DynamoDB Accelerator',         note: 'Purpose-built DynamoDB cache — microseconds' },
+      { abbr: 'TTL',   full: 'Time To Live',                 note: 'Cache / DNS expiry duration' },
+      { abbr: 'LRU',   full: 'Least Recently Used',          note: 'Eviction policy in Memcached/Redis' },
+      { abbr: 'LFU',   full: 'Least Frequently Used',        note: 'Eviction policy' },
+    ],
+  },
+  {
+    title: 'Serverless & Containers',
+    abbrs: [
+      { abbr: 'ECS',   full: 'Elastic Container Service' },
+      { abbr: 'EKS',   full: 'Elastic Kubernetes Service' },
+      { abbr: 'ECR',   full: 'Elastic Container Registry',   note: 'Managed Docker image registry' },
+      { abbr: 'K8s',   full: 'Kubernetes' },
+      { abbr: 'API GW', full: 'API Gateway',                 note: 'Managed REST / HTTP / WebSocket API frontend' },
+      { abbr: 'SAM',   full: 'Serverless Application Model', note: 'IaC shorthand for Lambda + API GW + DDB' },
+      { abbr: 'CDK',   full: 'Cloud Development Kit',        note: 'Code-first IaC; compiles to CloudFormation' },
+      { abbr: 'CF',    full: 'CloudFormation',               note: 'AWS native IaC (JSON/YAML templates)' },
+      { abbr: 'CFn',   full: 'CloudFormation' },
+      { abbr: 'VPC CNI', full: 'VPC Container Network Interface', note: 'EKS pod networking plugin' },
+    ],
+  },
+  {
+    title: 'Messaging & Streaming',
+    abbrs: [
+      { abbr: 'SQS',   full: 'Simple Queue Service' },
+      { abbr: 'SNS',   full: 'Simple Notification Service' },
+      { abbr: 'FIFO',  full: 'First In, First Out',          note: 'SQS/SNS queue type — ordered, exactly-once' },
+      { abbr: 'DLQ',   full: 'Dead Letter Queue',            note: 'Catches messages that repeatedly fail processing' },
+      { abbr: 'VisTO', full: 'Visibility Timeout',           note: 'SQS: how long a message is hidden after receipt' },
+      { abbr: 'KDS',   full: 'Kinesis Data Streams',         note: 'Real-time data streaming with shards' },
+      { abbr: 'KDF',   full: 'Kinesis Data Firehose',        note: 'Managed ETL delivery to S3/Redshift/ES (now ADF)' },
+      { abbr: 'ADF',   full: 'Amazon Data Firehose',         note: 'New name for Kinesis Data Firehose' },
+      { abbr: 'KDA',   full: 'Kinesis Data Analytics',       note: 'Now: Amazon Managed Service for Apache Flink' },
+      { abbr: 'MSK',   full: 'Managed Streaming for Apache Kafka' },
+      { abbr: 'EB',    full: 'EventBridge',                  note: 'Serverless event bus (formerly CloudWatch Events)' },
+    ],
+  },
+  {
+    title: 'Monitoring & Observability',
+    abbrs: [
+      { abbr: 'CW',    full: 'CloudWatch',                   note: 'Metrics, logs, alarms, dashboards' },
+      { abbr: 'CT',    full: 'CloudTrail',                   note: 'API call audit logging across the account' },
+      { abbr: 'AWS Config', full: 'AWS Config',              note: 'Resource configuration change tracking + compliance' },
+      { abbr: 'X-Ray', full: 'AWS X-Ray',                    note: 'Distributed tracing for Lambda, ECS, ELB, API GW' },
+      { abbr: 'SSM',   full: 'Systems Manager',              note: 'Ops hub: patching, parameter store, session manager' },
+      { abbr: 'TA',    full: 'Trusted Advisor',              note: 'Best practice checks (cost, perf, security, limits)' },
+      { abbr: 'CUR',   full: 'Cost and Usage Report',        note: 'Granular billing data exportable to S3' },
+      { abbr: 'CE',    full: 'Cost Explorer',                note: 'Visualize and analyze AWS spend' },
+    ],
+  },
+  {
+    title: 'High Availability & DR',
+    abbrs: [
+      { abbr: 'HA',    full: 'High Availability' },
+      { abbr: 'FT',    full: 'Fault Tolerant' },
+      { abbr: 'DR',    full: 'Disaster Recovery' },
+      { abbr: 'RPO',   full: 'Recovery Point Objective',     note: 'Max acceptable data loss (how much data can you lose)' },
+      { abbr: 'RTO',   full: 'Recovery Time Objective',      note: 'Max acceptable downtime (how fast must you recover)' },
+      { abbr: 'MTTR',  full: 'Mean Time To Recovery' },
+      { abbr: 'MTTF',  full: 'Mean Time To Failure' },
+      { abbr: 'BCP',   full: 'Business Continuity Plan' },
+      { abbr: 'Active-Active', full: 'Active-Active',        note: 'Both sites handle live traffic simultaneously' },
+      { abbr: 'Active-Passive', full: 'Active-Passive',      note: 'Standby takes over only on failure' },
+      { abbr: 'Warm Standby', full: 'Warm Standby DR',       note: 'Scaled-down but running; faster than pilot light' },
+      { abbr: 'Pilot Light', full: 'Pilot Light DR',         note: 'Core systems on; scale up on failover' },
+    ],
+  },
+  {
+    title: 'Protocols & Standards',
+    abbrs: [
+      { abbr: 'HTTP',  full: 'Hypertext Transfer Protocol' },
+      { abbr: 'HTTPS', full: 'HTTP Secure (HTTP over TLS)' },
+      { abbr: 'TLS',   full: 'Transport Layer Security',     note: 'Encrypts data in transit; replaces SSL' },
+      { abbr: 'SSL',   full: 'Secure Sockets Layer',         note: 'Deprecated; TLS is the current standard' },
+      { abbr: 'REST',  full: 'Representational State Transfer', note: 'Stateless HTTP API style' },
+      { abbr: 'gRPC',  full: 'Google Remote Procedure Call', note: 'Binary protocol over HTTP/2; NLB supported' },
+      { abbr: 'CORS',  full: 'Cross-Origin Resource Sharing', note: 'Browser security header for cross-domain requests' },
+      { abbr: 'TCP',   full: 'Transmission Control Protocol' },
+      { abbr: 'UDP',   full: 'User Datagram Protocol' },
+      { abbr: 'IP',    full: 'Internet Protocol' },
+      { abbr: 'SSH',   full: 'Secure Shell' },
+      { abbr: 'SMTP',  full: 'Simple Mail Transfer Protocol' },
+      { abbr: 'SFTP',  full: 'Secure File Transfer Protocol', note: 'AWS Transfer Family supports SFTP/FTPS/FTP' },
+      { abbr: 'NFS',   full: 'Network File System',          note: 'EFS uses NFS v4.0/4.1' },
+      { abbr: 'SMB',   full: 'Server Message Block',         note: 'FSx for Windows uses SMB protocol' },
+      { abbr: 'iSCSI', full: 'Internet Small Computer Systems Interface', note: 'Storage Gateway — cached/stored volumes' },
+    ],
+  },
+  {
+    title: 'Analytics & Data',
+    abbrs: [
+      { abbr: 'ETL',   full: 'Extract, Transform, Load',     note: 'AWS Glue is the managed ETL service' },
+      { abbr: 'EMR',   full: 'Elastic MapReduce',            note: 'Managed Hadoop/Spark/Hive big data platform' },
+      { abbr: 'DWH',   full: 'Data Warehouse',               note: 'Redshift is AWS\'s managed data warehouse' },
+      { abbr: 'OLAP',  full: 'Online Analytical Processing',  note: 'Batch queries over large datasets — Redshift' },
+      { abbr: 'OLTP',  full: 'Online Transaction Processing', note: 'Low-latency single-row ops — RDS, Aurora, DDB' },
+      { abbr: 'BI',    full: 'Business Intelligence' },
+      { abbr: 'ML',    full: 'Machine Learning' },
+      { abbr: 'AI',    full: 'Artificial Intelligence' },
+    ],
+  },
+  {
+    title: 'Well-Architected & DevOps',
+    abbrs: [
+      { abbr: 'WAF',   full: 'Well-Architected Framework',   note: 'Also: Web Application Firewall — context matters' },
+      { abbr: 'CI/CD', full: 'Continuous Integration / Continuous Deployment' },
+      { abbr: 'IaC',   full: 'Infrastructure as Code' },
+      { abbr: 'CF',    full: 'CloudFormation',               note: 'IaC — JSON/YAML stack templates' },
+      { abbr: 'CDK',   full: 'Cloud Development Kit',        note: 'Code-first CloudFormation abstraction' },
+      { abbr: 'SAM',   full: 'Serverless Application Model' },
+      { abbr: 'SCPs',  full: 'Service Control Policies',     note: 'AWS Organizations guardrails on member accounts' },
+      { abbr: 'SDLC',  full: 'Software Development Lifecycle' },
+      { abbr: 'AMI',   full: 'Amazon Machine Image' },
+      { abbr: 'Blue/Green', full: 'Blue/Green Deployment',   note: 'Run two prod environments; shift traffic on success' },
+      { abbr: 'Canary', full: 'Canary Deployment',           note: 'Gradual traffic shift; roll back on error spikes' },
+    ],
+  },
+];
+---
+
+<BaseLayout title="Glossary" description="All AWS SAA-C03 abbreviations and acronyms in one place.">
+  <div class="container page-body">
+    <div class="page-header">
+      <h1>Abbreviations & Glossary</h1>
+      <p class="page-subtitle">Every acronym you need for the SAA-C03 exam — searchable by abbreviation, full name, or description.</p>
+    </div>
+
+    <div class="search-bar">
+      <input
+        id="gloss-search"
+        type="search"
+        placeholder="Search abbreviations… e.g. RTO, KMS, Glacier"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <span id="match-count" class="match-count"></span>
+    </div>
+
+    <div id="gloss-content">
+      {groups.map(group => (
+        <section class="gloss-group" data-group={group.title}>
+          <h2 class="gloss-group-title">{group.title}</h2>
+          <table class="gloss-table">
+            <thead>
+              <tr><th>Abbr.</th><th>Full Name</th><th>Exam Note</th></tr>
+            </thead>
+            <tbody>
+              {group.abbrs.map(row => (
+                <tr
+                  data-abbr={row.abbr.toLowerCase()}
+                  data-full={row.full.toLowerCase()}
+                  data-note={(row.note ?? '').toLowerCase()}
+                >
+                  <td class="gloss-abbr">{row.abbr}</td>
+                  <td class="gloss-full">{row.full}</td>
+                  <td class="gloss-note">{row.note ?? ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
+
+    <p id="no-match" style="display:none; color:var(--color-text-muted); padding:2rem 0; text-align:center;">
+      No matches found.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  #gloss-search {
+    flex: 1;
+    padding: 0.65rem 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    font-size: var(--text-base);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  #gloss-search:focus {
+    border-color: var(--color-accent);
+  }
+
+  .match-count {
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+    white-space: nowrap;
+  }
+
+  .gloss-group {
+    margin-bottom: 2.5rem;
+  }
+
+  .gloss-group-title {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--color-accent);
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .gloss-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+
+  .gloss-table thead tr {
+    background: var(--color-surface);
+  }
+
+  .gloss-table th {
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    font-weight: 600;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .gloss-table td {
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-border) 50%, transparent);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .gloss-table tr:last-child td { border-bottom: none; }
+
+  .gloss-table tr:hover td {
+    background: var(--color-surface);
+  }
+
+  .gloss-abbr {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--color-accent);
+    white-space: nowrap;
+    width: 10rem;
+  }
+
+  .gloss-full {
+    font-weight: 500;
+    width: 22rem;
+  }
+
+  .gloss-note {
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+  }
+
+  .gloss-table tr.hidden { display: none; }
+  .gloss-group.hidden { display: none; }
+
+  mark {
+    background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  @media (max-width: 700px) {
+    .gloss-table, .gloss-table thead, .gloss-table tbody, .gloss-table tr, .gloss-table td, .gloss-table th {
+      display: block;
+    }
+    .gloss-table thead { display: none; }
+    .gloss-table tr { padding: 0.5rem 0; border-bottom: 1px solid var(--color-border); }
+    .gloss-abbr { font-size: var(--text-base); }
+    .gloss-full, .gloss-note { padding: 0.1rem 0.75rem; }
+  }
+</style>
+
+<script>
+  const input = document.getElementById('gloss-search') as HTMLInputElement;
+  const countEl = document.getElementById('match-count')!;
+  const noMatch = document.getElementById('no-match')!;
+  const rows = document.querySelectorAll<HTMLTableRowElement>('.gloss-table tbody tr');
+  const groups = document.querySelectorAll<HTMLElement>('.gloss-group');
+
+  function escape(s: string) {
+    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  }
+
+  function highlight(cell: HTMLElement, q: string) {
+    const text = cell.textContent ?? '';
+    if (!q) { cell.textContent = text; return; }
+    const re = new RegExp(`(${escape(q)})`, 'gi');
+    cell.innerHTML = text.replace(re, '<mark>$1</mark>');
+  }
+
+  function filter() {
+    const q = input.value.trim().toLowerCase();
+    let total = 0;
+
+    rows.forEach(row => {
+      const match = !q ||
+        row.dataset.abbr!.includes(q) ||
+        row.dataset.full!.includes(q) ||
+        row.dataset.note!.includes(q);
+
+      row.classList.toggle('hidden', !match);
+
+      if (match) {
+        total++;
+        row.querySelectorAll('td').forEach(td => highlight(td as HTMLElement, input.value.trim()));
+      } else {
+        row.querySelectorAll('td').forEach(td => { td.textContent = td.textContent ?? ''; });
+      }
+    });
+
+    groups.forEach(g => {
+      const visible = g.querySelectorAll('tbody tr:not(.hidden)').length > 0;
+      g.classList.toggle('hidden', !visible);
+    });
+
+    countEl.textContent = q ? `${total} match${total !== 1 ? 'es' : ''}` : '';
+    noMatch.style.display = total === 0 && q ? 'block' : 'none';
+  }
+
+  input.addEventListener('input', filter);
+</script>
